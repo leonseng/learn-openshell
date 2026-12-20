@@ -1,0 +1,43 @@
+# Layer 4 (Dynamic): L7 REST Filtering + Binary-Aware Binding + SSRF CIDR Pinning
+# Hot-reloaded onto a running sandbox via `openshell policy set --policy ... --wait`.
+#
+# Demonstrates:
+#   1. SSRF protection (`allowed_ips` explicitly allows k3s Service CIDR 10.43.0.0/16)
+#   2. L7 REST `access: read-only` (GET/HEAD/OPTIONS allowed; POST/PUT/DELETE denied)
+#   3. Binary binding: ONLY /usr/bin/curl may reach mock-api; /usr/bin/python3 is denied!
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev
+  read_write:
+    - /tmp
+    - /sandbox
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  mock_api_readonly:
+    name: mock-api-readonly
+    endpoints:
+      - host: mock-api.upstream.svc.cluster.local
+        port: 8080
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+        allowed_ips:
+          - 10.43.0.0/16
+    binaries:
+      - path: /usr/bin/curl

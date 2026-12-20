@@ -1,0 +1,29 @@
+# Layer 2 (Process/Seccomp) + Layer 3 (Landlock Filesystem) + Default-Deny Network
+# Static sections (filesystem_policy, landlock, process) are locked at sandbox creation.
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev
+  read_write:
+    - /tmp
+    - /sandbox
+
+landlock:
+  # Enforce hard_requirement on kernels with Landlock LSM active (Linux 5.13+),
+  # failing closed if Landlock were unavailable.
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+# Default-deny: no outbound network traffic is permitted.
+network_policies: {}

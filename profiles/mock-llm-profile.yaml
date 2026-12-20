@@ -1,0 +1,24 @@
+id: mock-llm
+display_name: Local Mock LLM (k3d Lab)
+description: Self-contained in-cluster OpenAI-compatible mock endpoint for demonstrating zero-secret credential sequestration
+category: inference
+inference_capable: true
+credentials:
+  - name: api_key
+    description: Synthetic API key stored in OpenShell vault (never exposed inside sandbox)
+    env_vars:
+      - MOCK_LLM_API_KEY
+    required: true
+    auth_style: header
+    header_name: Authorization
+    header_value_prefix: "Bearer "
+endpoints:
+  - host: mock-llm.upstream.svc.cluster.local
+    port: 8080
+    protocol: rest
+    access: full
+    enforcement: enforce
+    allowed_ips:
+      - 10.43.0.0/16
+binaries:
+  - /usr/bin/curl

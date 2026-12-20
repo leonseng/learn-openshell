@@ -1,0 +1,13 @@
+# Local temporary files (e.g., optional corporate CA bundles)
+.tmp/
+*.pem
+*.crt
+*.key
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

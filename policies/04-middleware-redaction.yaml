@@ -1,0 +1,53 @@
+# Layer 5 (Dynamic): Egress Payload Inspection & Redaction Middleware (`openshell/regex`)
+# Permits POST to mock-api in `enforce` mode, while attaching ordered `openshell/regex`
+# middleware that scans UTF-8 HTTP request bodies and redacts API tokens (e.g. `sk-...`)
+# before data leaves the sandbox supervisor.
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev
+  read_write:
+    - /tmp
+    - /sandbox
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  mock_api_full:
+    name: mock-api-full
+    endpoints:
+      - host: mock-api.upstream.svc.cluster.local
+        port: 8080
+        protocol: rest
+        enforcement: enforce
+        access: full
+        allowed_ips:
+          - 10.43.0.0/16
+    binaries:
+      - path: /usr/bin/curl
+
+network_middlewares:
+  redact_secrets:
+    name: Redact outbound API tokens
+    middleware: openshell/regex
+    order: 10
+    on_error: fail_closed
+    config:
+      mode: redact
+    endpoints:
+      include:
+        - mock-api.upstream.svc.cluster.local
+      exclude: []

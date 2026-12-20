@@ -1,0 +1,55 @@
+# OpenShell Helm values tailored for a local k3d showcase lab
+# Chart: oci://ghcr.io/nvidia/openshell/helm-chart (verified against v0.1.9)
+
+replicaCount: 1
+
+service:
+  # Paired with k3d-config.yaml (`8080:8080@loadbalancer`) so the gateway is
+  # reachable directly at http://127.0.0.1:8080 with zero `kubectl port-forward`.
+  type: LoadBalancer
+  port: 8080
+
+# Restrict SSH ingress on sandbox pods to the gateway only (enforced by k3s kube-router).
+networkPolicy:
+  enabled: true
+
+# Verify kubernetes-sigs/agent-sandbox CRDs exist before installing.
+agentSandbox:
+  preflight:
+    enabled: true
+
+# Keep pkiInitJob enabled so the chart generates the Ed25519 sandbox JWT signing keys
+# used for supervisor-to-gateway authentication.
+pkiInitJob:
+  enabled: true
+
+# Default standalone sandbox image used when `--from` is not overridden.
+sandbox:
+  image:
+    repository: nvcr.io/nvidia/base/ubuntu
+    tag: "24.04"
+
+server:
+  name: k3d-openshell-lab
+  # Run sandbox workloads + supervisors in a dedicated `sandboxes` namespace,
+  # keeping the OpenShell Gateway control plane isolated in namespace `openshell`.
+  sandboxNamespace: sandboxes
+  logLevel: info
+  telemetryEnabled: false
+
+  # Local plaintext dev mode (explicitly supported by chart for trusted local k3d).
+  disableTls: true
+  auth:
+    allowUnauthenticatedUsers: true
+
+  # Fail-closed posture when a candidate policy fails validation.
+  policyValidationFailureMode: fail_closed
+
+  # Emit gateway-native OCSF 1.8.0 JSONL audit records inside the gateway pod.
+  ocsfLog:
+    enabled: true
+    path: /tmp/gateway-ocsf.jsonl
+
+  # Small local PVC sizes for k3d local-path storage.
+  dataStorageSize: 512Mi
+  workspaceDefaultStorageSize: 512Mi

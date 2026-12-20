@@ -1,0 +1,20 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: openshell-lab
+servers: 1
+agents: 1
+ports:
+  # Exposes OpenShell Gateway LoadBalancer Service directly on http://127.0.0.1:8080
+  # without requiring `kubectl port-forward`.
+  - port: 8080:8080
+    nodeFilters:
+      - loadbalancer
+options:
+  k3s:
+    extraArgs:
+      # Disable Traefik to keep the cluster lean; k3s's built-in kube-router
+      # NetworkPolicy controller stays ENABLED (required by OpenShell).
+      - arg: --disable=traefik
+        nodeFilters:
+          - server:*

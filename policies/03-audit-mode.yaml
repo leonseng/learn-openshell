@@ -1,0 +1,39 @@
+# Layer 4 + Layer 7 (Dynamic): Enforcement Mode Staging (`audit` vs `enforce`)
+# Identical read-only REST rule as 02, but switched to `enforcement: audit`.
+# Violations (e.g., curl POST) are permitted through while recorded in OpenShell audit logs.
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /bin
+    - /sbin
+    - /etc
+    - /proc
+    - /dev
+  read_write:
+    - /tmp
+    - /sandbox
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+
+network_policies:
+  mock_api_audit:
+    name: mock-api-audit
+    endpoints:
+      - host: mock-api.upstream.svc.cluster.local
+        port: 8080
+        protocol: rest
+        enforcement: audit
+        access: read-only
+        allowed_ips:
+          - 10.43.0.0/16
+    binaries:
+      - path: /usr/bin/curl

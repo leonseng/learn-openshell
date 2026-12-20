@@ -1,0 +1,22 @@
+# Intentionally INVALID policy: OpenShell must reject root execution.
+# Used to verify Layer 2 static policy validation (`openshell policy lint` & gateway rejection).
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /etc
+  read_write:
+    - /tmp
+    - /sandbox
+
+landlock:
+  compatibility: hard_requirement
+
+process:
+  run_as_user: root
+  run_as_group: root
+
+network_policies: {}
