@@ -12,23 +12,30 @@ Before standing up the cluster, here is **who does what** inside `k3d`:
 flowchart TB
     CLI["openshell CLI"]
 
-    subgraph ControlPlane["Cluster Control Plane (1 per cluster)"]
-        GW["OpenShell Gateway (openshell-0)"]
-        ASC["agent-sandbox-controller"]
+    subgraph ControlPlane["Cluster Control Plane"]
+        GW["OpenShell Gateway
+(ns: openshell)"]
+        ASC["Agent Sandbox Controller
+(ns: agent-sandbox-system)"]
     end
 
-    subgraph DataPlane["Per-Agent Sandbox Pair"]
-        WL["Untrusted Workload Pod (demo-agent:local)"]
-        SUP["Trusted Supervisor Pod (OPA · L7 · Vault)"]
-        WL ==>|"TCP :5500 mTLS (NetworkPolicy)"| SUP
+    subgraph DataPlane["Per-Agent Pair (ns: sandboxes)"]
+        WL["Untrusted Workload Pod"]
+        SUP["Trusted Supervisor Pod"]
+    end
+
+    subgraph Upstream["Mock Targets (ns: upstream)"]
+        API["HTTP Echo Server"]
+        LLM["OpenAI Stub"]
     end
 
     CLI -->|"gRPC :8080"| GW
-    GW -->|"1. Sandbox CRD"| ASC
+    GW -->|"Sandbox CRD"| ASC
     ASC -->|"Reconciles"| WL
-    GW -->|"2. Supervisor, Policies & Vault"| SUP
-    SUP -->|"Allowed + Redacted"| API["mock-api"]
-    SUP -->|"Secret Injected"| LLM["mock-llm"]
+    GW -->|"Policies & Vault"| SUP
+    WL ==>|"TCP :5500 mTLS"| SUP
+    SUP -->|"Allowed + Redacted"| API
+    SUP -->|"Secret Injected"| LLM
 ```
 
 ### The 4 Core Pieces
