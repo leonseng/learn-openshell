@@ -64,12 +64,14 @@ Preflight passed!
 
 Run [../scripts/01-setup-k3d.sh](../scripts/01-setup-k3d.sh) to stand up the 2-node cluster defined in [../cluster/k3d-config.yaml](../cluster/k3d-config.yaml) (`1` server + `1` agent, Traefik disabled, k3s's built-in **`kube-router` NetworkPolicy controller** enabled, and host port `8080` mapped directly to `k3d`'s LoadBalancer so no `kubectl port-forward` is needed):
 
+> [!TIP]
+> **Behind a corporate TLS-inspecting proxy?** Place your CA bundle at `.tmp/corp-ca-bundle.pem` (or export `CA_CERT_PATH=/path/to/ca.pem`) **before** running `01-setup-k3d.sh`. The script mounts it into the `k3d` nodes automatically so `ghcr.io` / `docker.io` image pulls and `openshell-certgen` don't fail with `x509: certificate signed by unknown authority` in Step 0.4.
+
 ```bash
 $ ./scripts/01-setup-k3d.sh
 ...
 k3d cluster 'openshell-lab' is ready!
 ```
-*(Behind a corporate TLS-inspecting proxy? Place your CA bundle at `.tmp/corp-ca-bundle.pem`—or set `CA_CERT_PATH=/path/to/ca.pem`—before running the script and it will automatically mount it into the `k3d` nodes for `ghcr.io` / `docker.io` pulls.)*
 
 ---
 
@@ -81,18 +83,15 @@ OpenShell's Kubernetes driver schedules agent workloads using the upstream **`Sa
 > - **Upstream Kubernetes, not NVIDIA-proprietary:** `agent-sandbox` is an open-source **Kubernetes SIG Apps** subproject for AI agent workloads—which is why we install it as cluster infrastructure *before* OpenShell.
 > - **First-class Stop / Start without losing state (`operatingMode: Running` ↔ `Suspended`):** A bare `Pod` has no pause/stop lifecycle—deleting it loses its spec and requires manual storage re-wiring. `agent-sandbox-controller` terminates the Pod to free CPU/RAM when suspended while retaining the `Sandbox` spec and PVC, then brings it straight back on `openshell sandbox start`.
 > - **Bundled per-sandbox storage & stable identity:** Automatically provisions and reattaches each sandbox's dedicated `/sandbox` PVC (`volumeClaimTemplates`), manages its network identity, and handles cleanup (`shutdownPolicy`) and crash retention (`failedPodPolicy: Retain`).
-> - **Agent-fleet lifecycle primitives:** In larger clusters, supports pre-warmed sandbox pools (`SandboxWarmPool`) for millisecond agent startup, templates (`SandboxTemplate`/`SandboxClaim`), TTL expiration (`shutdownTime`), and pluggable `RuntimeClass` isolation (e.g., gVisor / Kata).
+> - **Agent-fleet lifecycle primitives:** In larger clusters, supports pre-warmed sandbox pools (`SandboxWarmPool`) and templates (`SandboxTemplate`/`SandboxClaim`) via optional extensions, plus TTL expiration (`shutdownTime`) and pluggable `RuntimeClass` isolation (e.g., gVisor / Kata).
 > - **Clean separation for OpenShell:** OpenShell delegates Kubernetes workload lifecycle to this controller and focuses strictly on security (paired **Supervisor pod**, policies, middleware, and vault credentials—inspected live in [Lab 01](./01-split-pod-boundary.md)).
 
-Install the `Sandbox` CRDs and controller:
+Install the `Sandbox` CRD and controller:
 
 ```bash
 $ kubectl apply -f https://github.com/kubernetes-sigs/agent-sandbox/releases/latest/download/sandbox.yaml
 $ kubectl get crd | grep agents.x-k8s.io
-sandboxes.agents.x-k8s.io                  ...
-sandboxclaims.extensions.agents.x-k8s.io   ...
-sandboxtemplates.extensions.agents.x-k8s.io ...
-sandboxwarmpools.extensions.agents.x-k8s.io ...
+sandboxes.agents.x-k8s.io   ...
 
 $ kubectl wait --for=condition=Available deployment --all -n agent-sandbox-system --timeout=120s
 deployment.apps/agent-sandbox-controller condition met

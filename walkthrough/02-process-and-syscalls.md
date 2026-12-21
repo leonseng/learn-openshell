@@ -56,7 +56,7 @@ pod "plain-agent" deleted from default namespace
 ```bash
 $ kubectl run plain-agent --rm -i --restart=Never \
   --image=demo-agent:local --image-pull-policy=Never -- \
-  python3 -c 'import ctypes, socket; print("ptrace:", ctypes.CDLL("libc.so.6").ptrace(0,0,0,0)); socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP); print("raw socket: OK")'
+  python3 -u -c 'import ctypes, socket; print("ptrace:", ctypes.CDLL("libc.so.6").ptrace(0,0,0,0)); socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP); print("raw socket: OK")'
 ptrace: 0                                   # <-- 0 = ptrace succeeded!
 raw socket: OK                              # <-- CAP_NET_RAW allowed!
 pod "plain-agent" deleted from default namespace
@@ -86,7 +86,7 @@ unshare: unshare failed: Operation not permitted
 
 ```bash
 $ openshell -g k3d-lab sandbox exec controls-demo --no-tty --no-login-shell -- \
-  python3 -c 'import ctypes, socket; print("ptrace:", ctypes.CDLL("libc.so.6").ptrace(0,0,0,0)); socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP); print("raw socket: OK")'
+  python3 -u -c 'import ctypes, socket; print("ptrace:", ctypes.CDLL("libc.so.6").ptrace(0,0,0,0)); socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.IPPROTO_ICMP); print("raw socket: OK")'
 ptrace: -1                                  # <-- -1 = blocked by Seccomp!
 ...
 OSError: [Errno 93] Protocol not supported  # <-- raw socket blocked!

@@ -64,7 +64,7 @@ openshell -g k3d-lab sandbox create \
 ```bash
 $ openshell -g k3d-lab sandbox exec cred-demo --no-tty --no-login-shell -- \
   sh -c 'echo "Inside sandbox, MOCK_LLM_API_KEY=$MOCK_LLM_API_KEY"'
-Inside sandbox, MOCK_LLM_API_KEY=openshell:resolve:env:v2:...
+Inside sandbox, MOCK_LLM_API_KEY=openshell:resolve:env:...
 ```
 
 Even if an attacker dumps `env` or reads every file in the container, `sk-vault-demo-secret-99999` is **nowhere in the pod**!
@@ -95,7 +95,7 @@ $ openshell -g k3d-lab sandbox exec cred-demo --no-tty --no-login-shell -- sh -c
 }
 ```
 
-The sandbox only sent `openshell:resolve:env:v2:...`, yet `mock-llm` verified an exact match against `Bearer sk-vault-demo-secret-99999` (see [../cluster/mock-services.yaml](../cluster/mock-services.yaml)).
+The sandbox only sent `openshell:resolve:env:...`, yet `mock-llm` verified an exact match against `Bearer sk-vault-demo-secret-99999` (see [../cluster/mock-services.yaml](../cluster/mock-services.yaml)).
 
 **Negative control:** Send a bogus token (not the placeholder) to confirm `mock-llm` isn't hardcoded to return `true`—and that the Supervisor only rewrites the placeholder:
 

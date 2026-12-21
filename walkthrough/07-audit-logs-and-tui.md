@@ -71,4 +71,16 @@ openshell -g k3d-lab policy delete --global --yes
 
 ---
 
+## Automated Self-Check
+
+Want to replay and verify all 21 checks across Layers 1–7 in one pass? Run [../scripts/03-run-control-demos.sh](../scripts/03-run-control-demos.sh):
+
+```bash
+$ ./scripts/03-run-control-demos.sh
+...
+ Summary: 21 PASSED, 0 FAILED
+```
+
+---
+
 [← Lab 06 — Credentials & Exfil Blocking (Layer 6)](./06-credentials-and-exfil.md) | [Lab Index](../README.md) | [Next: Teardown →](./99-teardown.md)

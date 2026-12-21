@@ -71,6 +71,8 @@ Same host, same port, same binary (`curl`), different HTTP method:
 $ openshell -g k3d-lab sandbox exec controls-demo --no-tty --no-login-shell -- \
   curl -sS -i -X POST -d '{"x":1}' http://mock-api.upstream.svc.cluster.local:8080/items
 HTTP/1.1 403 Forbidden
+...
+{"error":"policy_denied","policy":"mock_api_readonly",...}
 ```
 *(Blocked by OpenShell's L7 HTTP proxy because `access: read-only` only allows `GET`/`HEAD`/`OPTIONS`!)*
 
