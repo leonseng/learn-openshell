@@ -2,6 +2,9 @@
 
 A self-contained, **$0-cost** hands-on lab running locally on **Docker + `k3d`** to learn **NVIDIA OpenShell**'s security controls using the official Helm chart (`oci://ghcr.io/nvidia/openshell/helm-chart`) and upstream `kubernetes-sigs/agent-sandbox` CRDs—with **zero `kubectl port-forward`**.
 
+> [!NOTE]
+> **Tested Version:** Written and tested against **NVIDIA OpenShell `0.1.12`**. OpenShell is evolving quickly—newer releases may introduce additional features or change policy/CLI behavior.
+
 ## What Problem Does OpenShell Solve?
 
 If you give an AI coding agent a shell and real API keys, a single prompt injection can make it read host/container secrets, abuse container privileges, hit internal Kubernetes services (SSRF), or exfiltrate `$OPENAI_API_KEY` to an external webhook.
