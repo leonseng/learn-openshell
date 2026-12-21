@@ -39,13 +39,10 @@ Launch the **exact same `demo-agent:local` image** as an ordinary Kubernetes Pod
 ```bash
 $ kubectl run plain-agent --rm -i --restart=Never \
   --image=demo-agent:local --image-pull-policy=Never -- \
-  sh -c 'id; grep -E "NoNewPrivs|^Cap|Seccomp" /proc/self/status; unshare -Ur id'
+  sh -c 'id; grep -E "NoNewPrivs|CapEff|CapBnd|Seccomp" /proc/self/status; unshare -Ur id'
 uid=0(root) gid=0(root) groups=0(root)
-CapInh:	0000000000000000
-CapPrm:	00000000a80425fb
 CapEff:	00000000a80425fb
 CapBnd:	00000000a80425fb
-CapAmb:	0000000000000000
 NoNewPrivs:	0
 Seccomp:	0
 Seccomp_filters:	0
@@ -61,7 +58,12 @@ ptrace: 0                                   # <-- 0 = ptrace succeeded!
 raw socket: OK                              # <-- CAP_NET_RAW allowed!
 pod "plain-agent" deleted from default namespace
 ```
-Wide open by default: `uid=0(root)`, **14 default Linux capabilities** (`00000000a80425fb`), `NoNewPrivs: 0`, `Seccomp: 0`, and **all three attacks succeed**.
+
+**Reading the output (mapped to their Kubernetes `securityContext` equivalents — OpenShell enforces all of these automatically):**
+- **`uid=0(root)`** → `runAsNonRoot`: running as root inside the container.
+- **`CapEff` / `CapBnd` (`a80425fb` → `0`)** → `capabilities.drop: ["ALL"]`: Linux capabilities grant specific kernel powers — crafting raw network packets, binding privileged ports, overriding file permissions, etc. Non-zero means some are enabled; `0000000000000000` means none. OpenShell drops all of them.
+- **`NoNewPrivs: 0`** → `allowPrivilegeEscalation: false`: `0` allows a process to gain extra privileges; `1` locks it down.
+- **`Seccomp: 0`** → `seccompProfile`: `0` means unfiltered kernel syscalls; `2` means dangerous syscalls are blocked (`Seccomp_filters` shows how many filter layers are active).
 
 ---
 
@@ -71,13 +73,10 @@ Now run the **identical two commands** inside `controls-demo` (same `demo-agent:
 
 ```bash
 $ openshell -g k3d-lab sandbox exec controls-demo --no-tty --no-login-shell -- \
-  sh -c 'id; grep -E "NoNewPrivs|^Cap|Seccomp" /proc/self/status; unshare -Ur id'
+  sh -c 'id; grep -E "NoNewPrivs|CapEff|CapBnd|Seccomp" /proc/self/status; unshare -Ur id'
 uid=10001 gid=10001 groups=10001
-CapInh:	0000000000000000
-CapPrm:	0000000000000000
 CapEff:	0000000000000000
 CapBnd:	0000000000000000
-CapAmb:	0000000000000000
 NoNewPrivs:	1
 Seccomp:	2
 Seccomp_filters:	6
@@ -94,7 +93,7 @@ OSError: [Errno 93] Protocol not supported  # <-- raw socket blocked!
 
 Compare against Step 2.2:
 - **`uid=10001` (vs. `uid=0(root)`):** Forced non-root execution despite the image's default root user.
-- **All five `Cap*` bitmasks = `0` (vs. `a80425fb`) & `NoNewPrivs: 1`:** **`CapBnd: 0`** drops every capability from the container's ceiling, and `NoNewPrivs: 1` blocks setuid escalation.
+- **`CapEff` & `CapBnd` = `0` (vs. `a80425fb`) & `NoNewPrivs: 1`:** Every capability is dropped from both active permissions and the hard ceiling, and privilege escalation is locked.
 - **`Seccomp: 2` (`6` filters) & all 3 attacks blocked:** The kernel rejects `unshare`, raw sockets, and `ptrace` outright.
 
 *(Notice in [../policies/01-static-baseline.yaml](../policies/01-static-baseline.yaml) that the `process:` block only chooses **which** non-root UID/GID to run as (`sandbox` → `10001`). Dropping all Linux capabilities (`CapBnd: 0`), setting `NoNewPrivs: 1`, and enforcing Seccomp are **always-enforced baselines** with no YAML opt-out.)*
