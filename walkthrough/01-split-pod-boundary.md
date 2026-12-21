@@ -1,6 +1,6 @@
-# Lab 01: Split-Pod Sandbox Boundary & Kubernetes Isolation (Layer 1 — Static Infra)
+# Layer 1: Split-Pod Sandbox Boundary & Kubernetes Isolation
 
-[← Setup — Architecture & Lab Environment](./00-setup.md) | [Lab Index](../README.md) | [Next: Lab 02 — Process & Syscalls (Layer 2) →](./02-process-and-syscalls.md)
+[← Setup: Architecture & Lab Environment](./00-setup.md) | [Lab Index](../README.md) | [Layer 2: Process & Syscalls →](./02-process-and-syscalls.md)
 
 ---
 
@@ -10,7 +10,7 @@ In **Layer 1**, OpenShell isolates each AI agent inside a dedicated Kubernetes `
 
 ## Step 1.1: Launch your first locked-down sandbox
 
-We launch `controls-demo` using our simulated agent image (`--from demo-agent:local`) and a baseline policy file (`--policy policies/01-static-baseline.yaml` — we'll unpack the policy YAML itself starting in [Lab 02](./02-process-and-syscalls.md)):
+We launch `controls-demo` using our simulated agent image (`--from demo-agent:local`) and a baseline policy file ([01-static-baseline.yaml](../policies/01-static-baseline.yaml) — we'll unpack the policy YAML itself starting in [Layer 2](./02-process-and-syscalls.md)):
 
 ```bash
 openshell -g k3d-lab sandbox delete controls-demo 2>/dev/null || true
@@ -121,13 +121,13 @@ spec:
           capabilities: { drop: [ "ALL" ] }      # <-- All Linux capabilities dropped
           runAsNonRoot: true
           runAsUser: 10001
-        # Notice `openshell-sandbox-bootstrap` is NOT in `containers[0].volumeMounts`!
+        # Bootstrap Secret is NOT mounted here — the running agent can't read it
       volumes:
       - name: openshell-runtime
         emptyDir: { medium: Memory }             # <-- Injected runtime lives in RAM-backed tmpfs
       - name: openshell-sandbox-bootstrap
         secret:
-          secretName: os-sandbox-<uuid>-<hash>
+          secretName: os-sandbox-<uuid>-<hash>   # <-- Workload mTLS bootstrap Secret (inspected in #2 below)
 ```
 
 ### 2. Paired Cryptographic Secrets (`mTLS` Tunnel + HTTPS Inspection CA)
@@ -161,6 +161,8 @@ runtime-descriptor.json:  1854 bytes      paths, redact leaked tokens, & inject 
 Look at `spec.egress` and `spec.ingress` pinned to the exact same `boundary-pair: <uuid>`:
 ```bash
 $ kubectl get networkpolicy -n sandboxes -l openshell.ai/component=sandbox-control-egress -o yaml
+metadata:
+  name: os-control-<uuid>                        # <-- One per sandbox pair (matches Step 1.2)
 spec:
   podSelector:
     matchLabels:
@@ -187,4 +189,4 @@ spec:
 
 ---
 
-[← Setup — Architecture & Lab Environment](./00-setup.md) | [Lab Index](../README.md) | [Next: Lab 02 — Process & Syscalls (Layer 2) →](./02-process-and-syscalls.md)
+[← Setup: Architecture & Lab Environment](./00-setup.md) | [Lab Index](../README.md) | [Layer 2: Process & Syscalls →](./02-process-and-syscalls.md)

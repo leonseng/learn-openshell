@@ -1,14 +1,14 @@
-# Lab 03: Kernel-Enforced Filesystem Walls with Landlock LSM (Layer 3 — Static)
+# Layer 3: Kernel-Enforced Filesystem Walls with Landlock LSM
 
-[← Lab 02 — Process & Syscalls (Layer 2)](./02-process-and-syscalls.md) | [Lab Index](../README.md) | [Next: Lab 04 — Network, L7, Binary & SSRF (Layer 4) →](./04-network-l7-binary-ssrf.md)
+[← Layer 2: Process & Syscalls](./02-process-and-syscalls.md) | [Lab Index](../README.md) | [Layer 4: Network, L7, Binary & SSRF →](./04-network-l7-binary-ssrf.md)
 
 ---
 
-In **Layer 3**, OpenShell locks the agent inside a kernel-enforced filesystem cage using **Landlock LSM** (Linux 5.13+).
+In **Layer 3**, OpenShell locks the agent inside a kernel-enforced filesystem cage using **[Landlock LSM](https://landlock.io/)** (Linux 5.13+).
 
 Normal non-root permissions (`uid=10001`) still let an agent read any world-readable (`r--r--r--`) file and write anywhere owned by its UID—while tools like AppArmor/SELinux require root setup on the host node. Landlock lets OpenShell's unprivileged launcher enforce a **one-way, static allowlist** directly inside the Linux kernel across the agent and every subprocess it spawns: even if an unlisted file has `chmod 777`, the kernel returns `Permission denied`, and the rules **cannot be loosened** while the sandbox is running.
 
-In [../policies/01-static-baseline.yaml](../policies/01-static-baseline.yaml), we configured:
+In [01-static-baseline.yaml](../policies/01-static-baseline.yaml), we configured:
 - `landlock: compatibility: hard_requirement`
 - `read_write`: `/tmp`, `/sandbox` (plus `include_workdir: true`)
 - `read_only`: `/usr`, `/lib`, `/bin`, `/sbin`, `/etc`, `/proc`, `/dev`
@@ -41,7 +41,7 @@ touch: cannot touch '/etc/hacked': Permission denied
 
 Why not just test `ls /root`? Because `/root` is `drwx------` (`0700`) in Linux anyway, so a non-root user would get `Permission denied` even *without* Landlock!
 
-Instead, check `/var` and `/opt`—both are **`drwxr-xr-x` (`0755`, world-readable by everyone)** under standard UNIX permissions, yet neither is listed in [../policies/01-static-baseline.yaml](../policies/01-static-baseline.yaml):
+Instead, check `/var` and `/opt`—both are **`drwxr-xr-x` (`0755`, world-readable by everyone)** under standard UNIX permissions, yet neither is listed in [01-static-baseline.yaml](../policies/01-static-baseline.yaml):
 
 ```bash
 $ openshell -g k3d-lab sandbox exec controls-demo --no-tty --no-login-shell -- \
@@ -55,4 +55,4 @@ ls: cannot open directory '/opt': Permission denied
 
 ---
 
-[← Lab 02 — Process & Syscalls (Layer 2)](./02-process-and-syscalls.md) | [Lab Index](../README.md) | [Next: Lab 04 — Network, L7, Binary & SSRF (Layer 4) →](./04-network-l7-binary-ssrf.md)
+[← Layer 2: Process & Syscalls](./02-process-and-syscalls.md) | [Lab Index](../README.md) | [Layer 4: Network, L7, Binary & SSRF →](./04-network-l7-binary-ssrf.md)

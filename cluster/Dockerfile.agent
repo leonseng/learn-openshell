@@ -1,7 +1,4 @@
-# Simulated untrusted AI agent container image ("Bring Your Own Image").
-# Notice there is ZERO OpenShell SDK or supervisor code inside: OpenShell wraps
-# any standard agent image externally. We include both curl and python3 so Lab 04
-# can test binary-aware network rules (/usr/bin/curl allowed vs python3 denied).
+# Plain agent image (no OpenShell SDK); includes curl + python3 for Layer 4 binary-binding tests.
 FROM python:3.12-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \

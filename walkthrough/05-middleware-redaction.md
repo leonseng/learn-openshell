@@ -1,12 +1,12 @@
-# Lab 05: In-Flight Secret Redaction Middleware (`openshell/regex`) (Layer 5 — Dynamic)
+# Layer 5: In-Flight Secret Redaction Middleware (`openshell/regex`)
 
-[← Lab 04 — Network, L7, Binary & SSRF (Layer 4)](./04-network-l7-binary-ssrf.md) | [Lab Index](../README.md) | [Next: Lab 06 — Credentials & Exfil Blocking (Layer 6) →](./06-credentials-and-exfil.md)
+[← Layer 4: Network, L7, Binary & SSRF](./04-network-l7-binary-ssrf.md) | [Lab Index](../README.md) | [Layer 6: Credentials & Exfil Blocking →](./06-credentials-and-exfil.md)
 
 ---
 
 Imagine your agent **is** allowed to `POST` to an API, but accidentally includes an OpenAI-style token (`sk-proj-...`) in the request body. OpenShell's `network_middlewares` inspect and transform traffic **after** L7 admission and **before** it leaves the Supervisor pod.
 
-Inspect [../policies/04-middleware-redaction.yaml](../policies/04-middleware-redaction.yaml):
+Inspect [04-middleware-redaction.yaml](../policies/04-middleware-redaction.yaml):
 
 ```yaml
 network_middlewares:
@@ -77,4 +77,4 @@ Notice the exact sequence recorded:
 
 ---
 
-[← Lab 04 — Network, L7, Binary & SSRF (Layer 4)](./04-network-l7-binary-ssrf.md) | [Lab Index](../README.md) | [Next: Lab 06 — Credentials & Exfil Blocking (Layer 6) →](./06-credentials-and-exfil.md)
+[← Layer 4: Network, L7, Binary & SSRF](./04-network-l7-binary-ssrf.md) | [Lab Index](../README.md) | [Layer 6: Credentials & Exfil Blocking →](./06-credentials-and-exfil.md)

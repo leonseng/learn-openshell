@@ -1,6 +1,6 @@
 # Teardown: Clean Up Gateway & `k3d` Cluster
 
-[← Lab 07 — Audit Logs & TUI (Layer 7)](./07-audit-logs-and-tui.md) | [Lab Index](../README.md)
+[← Layer 7: Audit Logs & TUI](./07-audit-logs-and-tui.md) | [Lab Index](../README.md)
 
 ---
 
@@ -8,7 +8,7 @@ When you're done experimenting, remove the local `openshell` gateway registratio
 
 ## Option 1: Automated Script
 
-Run [../scripts/99-teardown.sh](../scripts/99-teardown.sh):
+Run [99-teardown.sh](../scripts/99-teardown.sh):
 
 ```bash
 ./scripts/99-teardown.sh
@@ -25,4 +25,4 @@ k3d cluster delete openshell-lab
 
 ---
 
-[← Lab 07 — Audit Logs & TUI (Layer 7)](./07-audit-logs-and-tui.md) | [Lab Index](../README.md)
+[← Layer 7: Audit Logs & TUI](./07-audit-logs-and-tui.md) | [Lab Index](../README.md)

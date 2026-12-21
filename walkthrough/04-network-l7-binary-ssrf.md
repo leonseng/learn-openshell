@@ -1,6 +1,6 @@
-# Lab 04: Default-Deny Network, Hot-Reload, L7 REST, Binary Binding, SSRF & `audit` Mode (Layer 4 — Dynamic)
+# Layer 4: Default-Deny Network, Hot-Reload, L7 REST, Binary Binding, SSRF & `audit` Mode
 
-[← Lab 03 — Landlock Filesystem (Layer 3)](./03-landlock-filesystem.md) | [Lab Index](../README.md) | [Next: Lab 05 — Middleware Redaction (Layer 5) →](./05-middleware-redaction.md)
+[← Layer 3: Landlock Filesystem](./03-landlock-filesystem.md) | [Lab Index](../README.md) | [Layer 5: Middleware Redaction →](./05-middleware-redaction.md)
 
 ---
 
@@ -10,7 +10,7 @@ Unlike `process`, `landlock`, and `filesystem_policy` (which lock at sandbox cre
 
 ## Step 4.1: Verify default-deny blocks outbound calls under baseline policy
 
-Right now, `controls-demo` is running [../policies/01-static-baseline.yaml](../policies/01-static-baseline.yaml) (`network_policies: {}`). Try calling `mock-api`:
+Right now, `controls-demo` is running [01-static-baseline.yaml](../policies/01-static-baseline.yaml) (`network_policies: {}`). Try calling `mock-api`:
 
 ```bash
 $ openshell -g k3d-lab sandbox exec controls-demo --no-tty --no-login-shell -- \
@@ -23,7 +23,7 @@ Connection fails immediately (not a timeout)—nothing leaves the sandbox withou
 
 ## Step 4.2: Hot-reload a dynamic network policy (ZERO pod restart!)
 
-Inspect [../policies/02-network-l7-and-binary.yaml](../policies/02-network-l7-and-binary.yaml):
+Inspect [02-network-l7-and-binary.yaml](../policies/02-network-l7-and-binary.yaml):
 
 ```yaml
 network_policies:
@@ -114,7 +114,7 @@ OpenShell defends against SSRF in two layers: Policy DNS refuses unlisted domain
 
 ## Step 4.7: Safe Policy Staging with `audit` Mode
 
-What if you want to test a tight network policy on an autonomous agent *before* hard-blocking traffic? Switch `enforcement: enforce` to `enforcement: audit` as shown in [../policies/03-audit-mode.yaml](../policies/03-audit-mode.yaml), hot-reload it, and re-run the `curl POST` that was just blocked in Step 4.4:
+What if you want to test a tight network policy on an autonomous agent *before* hard-blocking traffic? Switch `enforcement: enforce` to `enforcement: audit` as shown in [03-audit-mode.yaml](../policies/03-audit-mode.yaml), hot-reload it, and re-run the `curl POST` that was just blocked in Step 4.4:
 
 ```bash
 $ openshell -g k3d-lab policy set controls-demo \
@@ -141,8 +141,8 @@ $ openshell -g k3d-lab logs controls-demo --source sandbox -n 30 | grep audit-ch
 $ kubectl logs -n sandboxes -l openshell.ai/boundary-role=supervisor --tail=30 | grep OCSF-JSON | grep audit-check
 ... OCSF-JSON {..., "message":"L7_REQUEST audit POST mock-api.upstream.svc.cluster.local:8080/audit-check reason=POST /audit-check not permitted by policy", "action":"Allowed", ...}
 ```
-*(We'll explore the full OCSF audit trail, policy revision history, and live TUI in more depth in [Lab 07](./07-audit-logs-and-tui.md).)*
+*(We'll explore the full OCSF audit trail, policy revision history, and live TUI in more depth in [Layer 7](./07-audit-logs-and-tui.md).)*
 
 ---
 
-[← Lab 03 — Landlock Filesystem (Layer 3)](./03-landlock-filesystem.md) | [Lab Index](../README.md) | [Next: Lab 05 — Middleware Redaction (Layer 5) →](./05-middleware-redaction.md)
+[← Layer 3: Landlock Filesystem](./03-landlock-filesystem.md) | [Lab Index](../README.md) | [Layer 5: Middleware Redaction →](./05-middleware-redaction.md)

@@ -1,6 +1,6 @@
-# Lab 02: Non-Root Process, Capabilities & Seccomp Controls (Layer 2 — Static)
+# Layer 2: Non-Root Process, Capabilities & Seccomp Controls
 
-[← Lab 01 — Split-Pod Boundary (Layer 1)](./01-split-pod-boundary.md) | [Lab Index](../README.md) | [Next: Lab 03 — Landlock Filesystem (Layer 3) →](./03-landlock-filesystem.md)
+[← Layer 1: Split-Pod Boundary](./01-split-pod-boundary.md) | [Lab Index](../README.md) | [Layer 3: Landlock Filesystem →](./03-landlock-filesystem.md)
 
 ---
 
@@ -9,13 +9,13 @@ In **Layer 2**, OpenShell locks down process identity, Linux capabilities, privi
 > **How OpenShell divides its controls:**
 > - **Always-Enforced Baselines:** Hardcoded by OpenShell on *every* sandbox with no YAML knob to disable them (e.g., Split-Pod `mTLS`, no `root`, all capabilities dropped, `NoNewPrivs`, Seccomp, default-deny egress).
 > - **Static Policy YAML:** Configurable in YAML (`process`, `landlock`, `filesystem_policy`), locked into the kernel at sandbox creation.
-> - **Dynamic Policy YAML:** Configurable in YAML (`network_policies`, `network_middlewares`) and **hot-reloadable live** with zero pod restart (starting in [Lab 04](./04-network-l7-binary-ssrf.md)).
+> - **Dynamic Policy YAML:** Configurable in YAML (`network_policies`, `network_middlewares`) and **hot-reloadable live** with zero pod restart (starting in [Layer 4](./04-network-l7-binary-ssrf.md)).
 
 ---
 
 ## Step 2.1: Watch OpenShell reject a `root` policy offline
 
-OpenShell **never** allows an agent to execute as `root` (UID `0`). Try linting [../policies/00-invalid-root.yaml](../policies/00-invalid-root.yaml):
+OpenShell **never** allows an agent to execute as `root` (UID `0`). Try linting [00-invalid-root.yaml](../policies/00-invalid-root.yaml):
 
 ```bash
 $ openshell policy lint policies/00-invalid-root.yaml
@@ -96,7 +96,7 @@ Compare against Step 2.2:
 - **`CapEff` & `CapBnd` = `0` (vs. `a80425fb`) & `NoNewPrivs: 1`:** Every capability is dropped from both active permissions and the hard ceiling, and privilege escalation is locked.
 - **`Seccomp: 2` (`6` filters) & all 3 attacks blocked:** The kernel rejects `unshare`, raw sockets, and `ptrace` outright.
 
-*(Notice in [../policies/01-static-baseline.yaml](../policies/01-static-baseline.yaml) that the `process:` block only chooses **which** non-root UID/GID to run as (`sandbox` → `10001`). Dropping all Linux capabilities (`CapBnd: 0`), setting `NoNewPrivs: 1`, and enforcing Seccomp are **always-enforced baselines** with no YAML opt-out.)*
+*(Notice in [01-static-baseline.yaml](../policies/01-static-baseline.yaml) that the `process:` block only chooses **which** non-root UID/GID to run as (`sandbox` → `10001`). Dropping all Linux capabilities (`CapBnd: 0`), setting `NoNewPrivs: 1`, and enforcing Seccomp are **always-enforced baselines** with no YAML opt-out.)*
 
 > [!NOTE]
 > **Why `openshell sandbox exec` instead of `kubectl exec`?**
@@ -112,4 +112,4 @@ Compare against Step 2.2:
 
 ---
 
-[← Lab 01 — Split-Pod Boundary (Layer 1)](./01-split-pod-boundary.md) | [Lab Index](../README.md) | [Next: Lab 03 — Landlock Filesystem (Layer 3) →](./03-landlock-filesystem.md)
+[← Layer 1: Split-Pod Boundary](./01-split-pod-boundary.md) | [Lab Index](../README.md) | [Layer 3: Landlock Filesystem →](./03-landlock-filesystem.md)

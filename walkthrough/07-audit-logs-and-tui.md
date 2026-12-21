@@ -1,6 +1,6 @@
-# Lab 07: Policy History, OCSF Audit Trail & Interactive TUI (Layer 7 — Continuous)
+# Layer 7: Policy History, OCSF Audit Trail & Interactive TUI
 
-[← Lab 06 — Credentials & Exfil Blocking (Layer 6)](./06-credentials-and-exfil.md) | [Lab Index](../README.md) | [Next: Teardown →](./99-teardown.md)
+[← Layer 6: Credentials & Exfil Blocking](./06-credentials-and-exfil.md) | [Lab Index](../README.md) | [Teardown →](./99-teardown.md)
 
 ---
 
@@ -21,7 +21,7 @@ VERSION  HASH           STATUS       CREATED
 
 ## Step 7.2: Read the OCSF security audit trail from both sandboxes
 
-Watch the exact decision pipeline OpenShell recorded in OCSF 1.8.0 format for every attack you ran across Labs 04–06:
+Watch the exact decision pipeline OpenShell recorded in [OCSF](https://docs.nvidia.com/openshell/dev/observability/ocsf-events) format for every attack you ran across Layers 4–6:
 
 ```bash
 # See binary-identity denial (python3.12), SSRF refusal (kubernetes.default.svc), and regex redaction:
@@ -47,7 +47,7 @@ Launch OpenShell's terminal dashboard to inspect live sandboxes, statuses, and p
 openshell -g k3d-lab term
 ```
 
-Notice `controls-demo` shows a **`pending rules`** badge — OpenShell automatically queues blocked/unlisted egress attempts (like your Lab 04 SSRF & binary-blocked calls) for **human-in-the-loop review**:
+Notice `controls-demo` shows a **`pending rules`** badge — OpenShell automatically queues blocked/unlisted egress attempts (like your Layer 4 SSRF & binary-blocked calls) for **human-in-the-loop review**:
 
 ![OpenShell TUI showing pending rules badge on controls-demo](./images/tui-pending-rules.png)
 
@@ -73,7 +73,7 @@ openshell -g k3d-lab policy delete --global --yes
 
 ## Automated Self-Check
 
-Want to replay and verify all 21 checks across Layers 1–7 in one pass? Run [../scripts/03-run-control-demos.sh](../scripts/03-run-control-demos.sh):
+Want to replay and verify all 21 checks across Layers 1–7 in one pass? Run [03-run-control-demos.sh](../scripts/03-run-control-demos.sh):
 
 ```bash
 $ ./scripts/03-run-control-demos.sh
@@ -83,4 +83,4 @@ $ ./scripts/03-run-control-demos.sh
 
 ---
 
-[← Lab 06 — Credentials & Exfil Blocking (Layer 6)](./06-credentials-and-exfil.md) | [Lab Index](../README.md) | [Next: Teardown →](./99-teardown.md)
+[← Layer 6: Credentials & Exfil Blocking](./06-credentials-and-exfil.md) | [Lab Index](../README.md) | [Teardown →](./99-teardown.md)
